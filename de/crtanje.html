@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!--
+  Njemačka verzija stranice za crtanje tlocrta.
+  Izgled (../style.css) i formule (../proracun.js) dijeli s bosanskom verzijom.
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trennungsabstand – Gebäudegrundriss</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <h1>Trennungsabstand am Grundriss</h1>
+    <p class="sub">Gebäude zeichnen, Ableitungen setzen und Punkt anklicken: s wird für den gesamten Dachrand berechnet
+      &nbsp;·&nbsp; <a href="index.html">← Einfacher Rechner</a>
+      &nbsp;·&nbsp; <a href="../crtanje.html">Bosanski</a></p>
+  </header>
+
+  <main class="sirok">
+    <!-- ZEICHNUNG -->
+    <section class="card">
+      <div class="alati">
+        <button type="button" class="alat aktivan" data-mod="zgrada">1. Gebäude zeichnen</button>
+        <button type="button" class="alat" data-mod="odvod">2. Ableitungen</button>
+        <button type="button" class="alat" data-mod="tacka">3. Betrachtungspunkt</button>
+        <span class="razmak"></span>
+        <button type="button" id="auto-odvodi" class="sporedno">Ableitungen automatisch</button>
+        <button type="button" id="ponisti" class="sporedno">↶ Rückgängig</button>
+        <button type="button" id="obrisi" class="sporedno opasno">Alles löschen</button>
+      </div>
+      <p id="uputa" class="uputa"></p>
+
+      <canvas id="platno"></canvas>
+
+      <div class="ispod-platna">
+        <label class="inline">Maßstab
+          <select id="mjerilo">
+            <option value="6">6 px/m</option>
+            <option value="10">10 px/m</option>
+            <option value="16" selected>16 px/m</option>
+            <option value="25">25 px/m</option>
+          </select>
+        </label>
+        <span class="hint">Raster: dünne Linie 1 m, dicke 5 m · Punkte rasten auf 0,5 m ein</span>
+        <span class="legenda-wrap">kleineres s <span class="legenda"></span> größeres s</span>
+      </div>
+
+      <details>
+        <summary>Schnelleingabe: rechteckiges Gebäude</summary>
+        <div class="row3">
+          <label>Länge a [m] <input type="number" id="pr-a" value="30" min="1" step="0.5"></label>
+          <label>Breite b [m] <input type="number" id="pr-b" value="15" min="1" step="0.5"></label>
+          <label>&nbsp;<button type="button" id="pr-napravi">Gebäude erstellen</button></label>
+        </div>
+      </details>
+    </section>
+
+    <div class="kolone">
+      <!-- PARAMETER -->
+      <section class="card">
+        <h2>Parameter</h2>
+        <label>Blitzschutzklasse (LPS)
+          <select id="klasa">
+            <option value="I">Klasse I (ki = 0,08)</option>
+            <option value="II">Klasse II (ki = 0,06)</option>
+            <option value="III" selected>Klasse III (ki = 0,04)</option>
+            <option value="IV">Klasse IV (ki = 0,04)</option>
+          </select>
+        </label>
+        <label>Material
+          <select id="materijal">
+            <option value="1">Luft (km = 1)</option>
+            <option value="0.5">Beton, Ziegel, Holz (km = 0,5)</option>
+          </select>
+        </label>
+        <label>Gebäudehöhe / Länge der Ableitung h [m]
+          <input type="number" id="visina" value="10" min="0.5" step="0.5">
+        </label>
+        <label>Höhe der Potentialausgleichsebene [m]
+          <input type="number" id="nivo-ep" value="0" min="0" step="0.5">
+        </label>
+        <label>Ermittlung von kc
+          <select id="metoda">
+            <option value="detaljno">Detailliert (Anhang C)</option>
+            <option value="tabela">Vereinfacht (Tabelle)</option>
+          </select>
+        </label>
+        <label>Tatsächlicher Abstand am Punkt [cm] (optional)
+          <input type="number" id="stvarni" placeholder="z. B. 50" min="0" step="1">
+        </label>
+        <p class="hint">
+          Modell: Flachdach, Fangeinrichtung als Ringleiter am Dachrand, Ableitungen am Gebäudeumfang.
+          Stromweg: vom Punkt entlang der Fangeinrichtung zur nächsten Ableitung (l<sub>1</sub>),
+          dann entlang der Ableitung bis zur Potentialausgleichsebene (l<sub>2</sub>).
+        </p>
+      </section>
+
+      <!-- ERGEBNIS -->
+      <section class="card rezultat">
+        <h2>Ergebnis</h2>
+        <div id="rezultat-sadrzaj"></div>
+      </section>
+    </div>
+
+    <!-- PDF-BERICHT: Inhalt kommt aus ../izvjestaj.js -->
+    <section class="card" id="podaci-izvjestaja"></section>
+  </main>
+
+  <footer>Hilfswerkzeug. Die endgültige Berechnung ist anhand der gültigen Normausgabe zu prüfen.</footer>
+
+  <script src="../proracun.js"></script>
+  <script src="../izvjestaj.js"></script>
+  <script src="crtanje.js"></script>
+</body>
+</html>

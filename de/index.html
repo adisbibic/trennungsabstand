@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+  Njemačka verzija osnovnog kalkulatora.
+  Izgled (../style.css) i formule (../proracun.js) dijeli s bosanskom verzijom.
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trennungsabstand – EN 62305-3</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <h1>Trennungsabstand</h1>
+    <p class="sub">Berechnung nach EN 62305-3 / VDE 0185-305-3 &nbsp;·&nbsp; s = k<sub>i</sub> · (k<sub>c</sub> / k<sub>m</sub>) · l
+      &nbsp;·&nbsp; <a href="crtanje.html">Berechnung am Gebäudegrundriss →</a>
+      &nbsp;·&nbsp; <a href="../index.html">Bosanski</a></p>
+  </header>
+
+  <main>
+    <!-- SCHRITT 1: Blitzschutzklasse -> ki -->
+    <section class="card">
+      <h2>1. Blitzschutzklasse (LPS) → k<sub>i</sub></h2>
+      <select id="klasa">
+        <option value="I">Klasse I (ki = 0,08)</option>
+        <option value="II">Klasse II (ki = 0,06)</option>
+        <option value="III" selected>Klasse III (ki = 0,04)</option>
+        <option value="IV">Klasse IV (ki = 0,04)</option>
+      </select>
+    </section>
+
+    <!-- SCHRITT 2: Isoliermaterial -> km -->
+    <section class="card">
+      <h2>2. Material zwischen Leiter und Objekt → k<sub>m</sub></h2>
+      <select id="materijal">
+        <option value="1">Luft (km = 1)</option>
+        <option value="0.5">Beton, Ziegel, Holz (km = 0,5)</option>
+      </select>
+      <p class="hint">Bei mehreren Materialien in Reihe ist der kleinere Wert k<sub>m</sub> anzusetzen.</p>
+    </section>
+
+    <!-- SCHRITT 3: Stromaufteilung -> kc -->
+    <section class="card">
+      <h2>3. Aufteilung des Blitzstroms → k<sub>c</sub></h2>
+      <div class="tabs">
+        <label><input type="radio" name="metoda" value="tabela" checked> Vereinfacht (Tabelle)</label>
+        <label><input type="radio" name="metoda" value="dva"> Zwei Ableitungen (Anhang C)</label>
+        <label><input type="radio" name="metoda" value="mreza"> Maschennetz, mehrere Ableitungen (Anhang C)</label>
+      </div>
+
+      <!-- Methode A: Tabelle -->
+      <div id="panel-tabela" class="panel">
+        <label>Anzahl der Ableitungen n
+          <input type="number" id="n-tabela" value="4" min="1" step="1">
+        </label>
+        <label>Länge l [m] – vom betrachteten Punkt bis zum nächsten Potentialausgleichspunkt
+          <input type="number" id="l-tabela" value="10" min="0" step="0.1">
+        </label>
+        <p class="hint">n = 1 → k<sub>c</sub> = 1 · n = 2 → 0,66 · n ≥ 3 → 0,44</p>
+      </div>
+
+      <!-- Methode B: zwei Ableitungen -->
+      <div id="panel-dva" class="panel hidden">
+        <label>Höhe / Länge der Ableitung h [m]
+          <input type="number" id="h-dva" value="10" min="0.1" step="0.1">
+        </label>
+        <label>Abstand zwischen den Ableitungen c [m]
+          <input type="number" id="c-dva" value="12" min="0" step="0.1">
+        </label>
+        <label>Länge l [m]
+          <input type="number" id="l-dva" value="10" min="0" step="0.1">
+        </label>
+        <p class="hint">k<sub>c</sub> = (h + c) / (2h + c)</p>
+      </div>
+
+      <!-- Methode C: Maschennetz mit Segmenten -->
+      <div id="panel-mreza" class="panel hidden">
+        <div class="row3">
+          <label>Gesamtzahl der Ableitungen n
+            <input type="number" id="n-mreza" value="4" min="1" step="1">
+          </label>
+          <label>Abstand zur nächsten Ableitung c [m]
+            <input type="number" id="c-mreza" value="5" min="0" step="0.1">
+          </label>
+          <label>Länge der Ableitung h [m]
+            <input type="number" id="h-mreza" value="10" min="0.1" step="0.1">
+          </label>
+        </div>
+        <p class="hint">
+          Segment 1 (Fangeinrichtung): k<sub>c1</sub> = 1/(2n) + 0,1 + 0,2 · ∛(c/h) – wird automatisch berechnet.<br>
+          Weitere Segmente manuell eingeben; vorgeschlagener Wert ist 1/n. Werte anhand der eigenen Normausgabe prüfen.
+        </p>
+        <table>
+          <thead><tr><th>#</th><th>Länge l<sub>i</sub> [m]</th><th>k<sub>ci</sub></th><th>k<sub>ci</sub> · l<sub>i</sub></th><th></th></tr></thead>
+          <tbody id="segmenti"></tbody>
+        </table>
+        <button id="dodaj" type="button">+ Segment hinzufügen</button>
+      </div>
+    </section>
+
+    <!-- SCHRITT 4: optionale Prüfung -->
+    <section class="card">
+      <h2>4. Prüfung (optional)</h2>
+      <label>Tatsächlicher Abstand im Objekt [cm]
+        <input type="number" id="stvarni" placeholder="z. B. 50" min="0" step="1">
+      </label>
+    </section>
+
+    <!-- ERGEBNIS -->
+    <section class="card rezultat">
+      <h2>Ergebnis</h2>
+      <div class="velik" id="rez-s">–</div>
+      <div id="rez-provjera"></div>
+      <pre id="rez-postupak"></pre>
+    </section>
+
+    <!-- PDF-BERICHT: Inhalt kommt aus ../izvjestaj.js -->
+    <section class="card" id="podaci-izvjestaja"></section>
+  </main>
+
+  <footer>Hilfswerkzeug. Die endgültige Berechnung ist anhand der gültigen Normausgabe zu prüfen.</footer>
+
+  <script src="../proracun.js"></script>
+  <script src="../izvjestaj.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

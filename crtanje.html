@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!--
+  crtanje.html = stranica na kojoj se crta tlocrt zgrade.
+  Crtež se iscrtava na <canvas> elementu (platno za crtanje) iz crtanje.js.
+-->
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trennungsabstand – tlocrt zgrade</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sigurnosni razmak na tlocrtu <span class="de">(Trennungsabstand)</span></h1>
+    <p class="sub">Nacrtaj zgradu, postavi odvode i klikni tačku: s se računa za cijeli obod krova
+      &nbsp;·&nbsp; <a href="index.html">← Osnovni kalkulator</a>
+      &nbsp;·&nbsp; <a href="de/crtanje.html">Deutsch</a></p>
+  </header>
+
+  <main class="sirok">
+    <!-- CRTEŽ -->
+    <section class="card">
+      <div class="alati">
+        <button type="button" class="alat aktivan" data-mod="zgrada">1. Crtaj zgradu</button>
+        <button type="button" class="alat" data-mod="odvod">2. Odvodi</button>
+        <button type="button" class="alat" data-mod="tacka">3. Tačka razmatranja</button>
+        <span class="razmak"></span>
+        <button type="button" id="auto-odvodi" class="sporedno">Automatski odvodi</button>
+        <button type="button" id="ponisti" class="sporedno">↶ Poništi</button>
+        <button type="button" id="obrisi" class="sporedno opasno">Obriši sve</button>
+      </div>
+      <p id="uputa" class="uputa"></p>
+
+      <canvas id="platno"></canvas>
+
+      <div class="ispod-platna">
+        <label class="inline">Mjerilo
+          <select id="mjerilo">
+            <option value="6">6 px/m</option>
+            <option value="10">10 px/m</option>
+            <option value="16" selected>16 px/m</option>
+            <option value="25">25 px/m</option>
+          </select>
+        </label>
+        <span class="hint">Mreža: tanka linija 1 m, deblja 5 m · tačke se hvataju na 0,5 m</span>
+        <span class="legenda-wrap">manji s <span class="legenda"></span> veći s</span>
+      </div>
+
+      <details>
+        <summary>Brzi unos: pravougaona zgrada</summary>
+        <div class="row3">
+          <label>Dužina a [m] <input type="number" id="pr-a" value="30" min="1" step="0.5"></label>
+          <label>Širina b [m] <input type="number" id="pr-b" value="15" min="1" step="0.5"></label>
+          <label>&nbsp;<button type="button" id="pr-napravi">Napravi zgradu</button></label>
+        </div>
+      </details>
+    </section>
+
+    <div class="kolone">
+      <!-- PARAMETRI -->
+      <section class="card">
+        <h2>Parametri</h2>
+        <label>Klasa LPS
+          <select id="klasa">
+            <option value="I">Klasa I (ki = 0,08)</option>
+            <option value="II">Klasa II (ki = 0,06)</option>
+            <option value="III" selected>Klasa III (ki = 0,04)</option>
+            <option value="IV">Klasa IV (ki = 0,04)</option>
+          </select>
+        </label>
+        <label>Materijal
+          <select id="materijal">
+            <option value="1">Zrak (km = 1)</option>
+            <option value="0.5">Beton, opeka, drvo (km = 0,5)</option>
+          </select>
+        </label>
+        <label>Visina zgrade / dužina odvoda h [m]
+          <input type="number" id="visina" value="10" min="0.5" step="0.5">
+        </label>
+        <label>Visina nivoa izjednačenja potencijala [m]
+          <input type="number" id="nivo-ep" value="0" min="0" step="0.5">
+        </label>
+        <label>Način određivanja kc
+          <select id="metoda">
+            <option value="detaljno">Detaljno (Prilog C)</option>
+            <option value="tabela">Pojednostavljeno (tabela)</option>
+          </select>
+        </label>
+        <label>Stvarni razmak u tački [cm] (opcionalno)
+          <input type="number" id="stvarni" placeholder="npr. 50" min="0" step="1">
+        </label>
+        <p class="hint">
+          Model: ravan krov, hvataljka kao prsten po obodu krova, odvodi na obodu.
+          Put struje: od tačke po hvataljci do najbližeg odvoda (l<sub>1</sub>),
+          pa niz odvod do nivoa izjednačenja potencijala (l<sub>2</sub>).
+        </p>
+      </section>
+
+      <!-- REZULTAT -->
+      <section class="card rezultat">
+        <h2>Rezultat</h2>
+        <div id="rezultat-sadrzaj"></div>
+      </section>
+    </div>
+
+    <!-- PDF IZVJEŠTAJ: sadržaj ubacuje izvjestaj.js -->
+    <section class="card" id="podaci-izvjestaja"></section>
+  </main>
+
+  <footer>Pomoćni alat. Konačni proračun provjeri prema važećem izdanju norme.</footer>
+
+  <script src="proracun.js"></script>
+  <script src="izvjestaj.js"></script>
+  <script src="crtanje.js"></script>
+</body>
+</html>

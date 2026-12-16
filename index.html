@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+  index.html = STRUKTURA aplikacije (šta postoji na stranici: naslovi, polja, dugmad).
+  Izgled je u style.css, a proračun i logika u app.js.
+-->
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trennungsabstand – EN 62305-3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sigurnosni razmak <span class="de">(Trennungsabstand)</span></h1>
+    <p class="sub">Proračun prema EN 62305-3 / VDE 0185-305-3 &nbsp;·&nbsp; s = k<sub>i</sub> · (k<sub>c</sub> / k<sub>m</sub>) · l
+      &nbsp;·&nbsp; <a href="crtanje.html">Proračun na tlocrtu zgrade →</a>
+      &nbsp;·&nbsp; <a href="de/index.html">Deutsch</a></p>
+  </header>
+
+  <main>
+    <!-- 1. KORAK: klasa gromobranske zaštite -> koeficijent ki -->
+    <section class="card">
+      <h2>1. Klasa gromobranske instalacije (LPS) → k<sub>i</sub></h2>
+      <select id="klasa">
+        <option value="I">Klasa I (k<sub>i</sub> = 0,08)</option>
+        <option value="II">Klasa II (k<sub>i</sub> = 0,06)</option>
+        <option value="III" selected>Klasa III (k<sub>i</sub> = 0,04)</option>
+        <option value="IV">Klasa IV (k<sub>i</sub> = 0,04)</option>
+      </select>
+    </section>
+
+    <!-- 2. KORAK: izolacioni materijal -> koeficijent km -->
+    <section class="card">
+      <h2>2. Materijal između vodiča i objekta → k<sub>m</sub></h2>
+      <select id="materijal">
+        <option value="1">Zrak (k<sub>m</sub> = 1)</option>
+        <option value="0.5">Beton, opeka, drvo (k<sub>m</sub> = 0,5)</option>
+      </select>
+      <p class="hint">Ako je više materijala u nizu, uzima se manja vrijednost k<sub>m</sub>.</p>
+    </section>
+
+    <!-- 3. KORAK: raspodjela struje -> koeficijent kc -->
+    <section class="card">
+      <h2>3. Raspodjela struje groma → k<sub>c</sub></h2>
+      <div class="tabs">
+        <label><input type="radio" name="metoda" value="tabela" checked> Pojednostavljeno (tabela)</label>
+        <label><input type="radio" name="metoda" value="dva"> Dva odvoda (Prilog C)</label>
+        <label><input type="radio" name="metoda" value="mreza"> Mreža, više odvoda (Prilog C)</label>
+      </div>
+
+      <!-- Metoda A: tabela -->
+      <div id="panel-tabela" class="panel">
+        <label>Broj odvoda n
+          <input type="number" id="n-tabela" value="4" min="1" step="1">
+        </label>
+        <label>Dužina l [m] – od tačke razmatranja do najbližeg izjednačenja potencijala
+          <input type="number" id="l-tabela" value="10" min="0" step="0.1">
+        </label>
+        <p class="hint">n = 1 → k<sub>c</sub> = 1 · n = 2 → 0,66 · n ≥ 3 → 0,44</p>
+      </div>
+
+      <!-- Metoda B: dva odvoda -->
+      <div id="panel-dva" class="panel hidden">
+        <label>Visina / dužina odvoda h [m]
+          <input type="number" id="h-dva" value="10" min="0.1" step="0.1">
+        </label>
+        <label>Razmak između odvoda c [m]
+          <input type="number" id="c-dva" value="12" min="0" step="0.1">
+        </label>
+        <label>Dužina l [m]
+          <input type="number" id="l-dva" value="10" min="0" step="0.1">
+        </label>
+        <p class="hint">k<sub>c</sub> = (h + c) / (2h + c)</p>
+      </div>
+
+      <!-- Metoda C: mreža sa segmentima -->
+      <div id="panel-mreza" class="panel hidden">
+        <div class="row3">
+          <label>Ukupan broj odvoda n
+            <input type="number" id="n-mreza" value="4" min="1" step="1">
+          </label>
+          <label>Razmak do najbližeg odvoda c [m]
+            <input type="number" id="c-mreza" value="5" min="0" step="0.1">
+          </label>
+          <label>Dužina odvoda h [m]
+            <input type="number" id="h-mreza" value="10" min="0.1" step="0.1">
+          </label>
+        </div>
+        <p class="hint">
+          Segment 1 (hvataljka): k<sub>c1</sub> = 1/(2n) + 0,1 + 0,2 · ∛(c/h) – računa se automatski.<br>
+          Ostale segmente unesi ručno; predložena vrijednost je 1/n. Vrijednosti provjeri u svom izdanju norme.
+        </p>
+        <table>
+          <thead><tr><th>#</th><th>Dužina l<sub>i</sub> [m]</th><th>k<sub>ci</sub></th><th>k<sub>ci</sub> · l<sub>i</sub></th><th></th></tr></thead>
+          <tbody id="segmenti"></tbody>
+        </table>
+        <button id="dodaj" type="button">+ Dodaj segment</button>
+      </div>
+    </section>
+
+    <!-- 4. KORAK: opcionalna provjera stvarnog razmaka -->
+    <section class="card">
+      <h2>4. Provjera (opcionalno)</h2>
+      <label>Stvarni razmak u objektu [cm]
+        <input type="number" id="stvarni" placeholder="npr. 50" min="0" step="1">
+      </label>
+    </section>
+
+    <!-- REZULTAT -->
+    <section class="card rezultat">
+      <h2>Rezultat</h2>
+      <div class="velik" id="rez-s">–</div>
+      <div id="rez-provjera"></div>
+      <pre id="rez-postupak"></pre>
+    </section>
+
+    <!-- PDF IZVJEŠTAJ: sadržaj ubacuje izvjestaj.js -->
+    <section class="card" id="podaci-izvjestaja"></section>
+  </main>
+
+  <footer>Pomoćni alat. Konačni proračun provjeri prema važećem izdanju norme.</footer>
+
+  <script src="proracun.js"></script>
+  <script src="izvjestaj.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
